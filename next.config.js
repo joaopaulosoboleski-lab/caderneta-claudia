@@ -15,6 +15,18 @@ const withPWA = require("next-pwa")({
       handler: "NetworkOnly",
     },
     {
+      // Imagens, fontes, CSS e JS do próprio app: do cache primeiro (os de /_next/static têm
+      // hash no nome, então um arquivo novo nunca reaproveita a cópia velha).
+      urlPattern: ({ request, sameOrigin }) =>
+        sameOrigin && ["image", "font", "style", "script"].includes(request.destination),
+      handler: "CacheFirst",
+      options: {
+        cacheName: "estaticos",
+        expiration: { maxEntries: 64, maxAgeSeconds: 30 * 24 * 60 * 60 },
+        cacheableResponse: { statuses: [200] },
+      },
+    },
+    {
       // Páginas: tenta a rede e, sem internet, abre a última cópia do cache "paginas"
       // (o mesmo que o registrar-sw.tsx preenche com a página aberta na primeira visita).
       urlPattern: ({ request }) => request.mode === "navigate",
